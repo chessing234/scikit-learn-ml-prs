@@ -61,7 +61,7 @@ class _BaseComposition(BaseEstimator, metaclass=ABCMeta):
             setattr(self, attr, params.pop(attr))
         # 2. Replace individual estimators by name
         items = getattr(self, attr)
-        if isinstance(items, list) and items:
+        if isinstance(items, (list, tuple)) and items:
             # Get item names used to identify valid names in params
             # `zip` raises a TypeError when `items` does not contains
             # elements of length 2

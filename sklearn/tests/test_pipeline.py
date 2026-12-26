@@ -358,6 +358,15 @@ def test_pipeline_init_tuple():
     pipe.score(X)
 
 
+@pytest.mark.parametrize("container", [list, tuple])
+def test_pipeline_set_params_replaces_estimator(container):
+    """Replacing a named step works whether `steps` is a list or a tuple."""
+    pipe = Pipeline(container([("model", Ridge())]))
+    pipe.set_params(model=Lasso(), model__alpha=0.01)
+    assert isinstance(pipe.named_steps["model"], Lasso)
+    assert pipe.named_steps["model"].alpha == 0.01
+
+
 def test_pipeline_methods_anova():
     # Test the various methods of the pipeline (anova).
     X = iris.data
