@@ -232,6 +232,20 @@ def test_parameter_grid():
     assert_grid_iter_equals_getitem(has_empty)
 
 
+def test_parameter_grid_negative_indices():
+    """Negative indices follow sequence semantics and match list(grid)[ind]."""
+    grid = ParameterGrid([{"a": [0, 1]}, {"b": [3]}])
+    as_list = list(grid)
+    assert len(grid) == 3
+    assert grid[-1] == as_list[-1] == {"b": 3}
+    assert grid[-2] == as_list[-2]
+    assert grid[-3] == as_list[-3]
+    with pytest.raises(IndexError, match="out of range"):
+        grid[-4]
+    with pytest.raises(IndexError, match="out of range"):
+        ParameterGrid({"a": [0, 1]})[-3]
+
+
 def test_grid_search():
     # Test that the best estimator contains the right value for foo_param
     clf = MockClassifier()
