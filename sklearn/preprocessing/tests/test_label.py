@@ -230,6 +230,41 @@ def test_label_binarizer_sparse_errors(csr_container):
         )
 
 
+@pytest.mark.parametrize("sparse_container", CSR_CONTAINERS + CSC_CONTAINERS)
+@pytest.mark.parametrize(
+    "y_fit, scores, expected_low, expected_high",
+    [
+        (
+            [0, 1],
+            [[0.2], [0.6], [0.9]],
+            [0, 1, 1],
+            [0, 0, 1],
+        ),
+        (
+            [[1, 0], [0, 1], [1, 1]],
+            [[0.2, 0.7], [0.6, 0.4], [0.9, 0.1]],
+            [[0, 1], [1, 0], [1, 0]],
+            [[0, 0], [0, 0], [1, 0]],
+        ),
+    ],
+)
+def test_label_binarizer_inverse_transform_sparse_does_not_mutate(
+    sparse_container, y_fit, scores, expected_low, expected_high
+):
+    """`inverse_transform` must not overwrite sparse score matrices in place."""
+    lb = LabelBinarizer().fit(y_fit)
+    scores = sparse_container(scores)
+    original = scores.copy()
+
+    labels_low = lb.inverse_transform(scores, threshold=0.5)
+    assert_array_equal(scores.toarray(), original.toarray())
+    labels_high = lb.inverse_transform(scores, threshold=0.8)
+    assert_array_equal(scores.toarray(), original.toarray())
+
+    assert_array_equal(toarray(labels_low), expected_low)
+    assert_array_equal(toarray(labels_high), expected_high)
+
+
 @pytest.mark.parametrize(
     "y, classes, expected",
     [
