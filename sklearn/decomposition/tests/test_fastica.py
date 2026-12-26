@@ -441,6 +441,30 @@ def test_fastica_simple_different_solvers(add_noise, global_random_seed):
     assert_allclose(outs["eigh"], outs["svd"], atol=1e-12)
 
 
+@pytest.mark.parametrize("solver", ["svd", "eigh"])
+def test_fastica_whitening_preserves_rank_when_eigenvector_starts_with_zero(solver):
+    """Whitening must keep valid directions whose first component is zero."""
+    X = np.array(
+        [
+            [2.0, 0.0],
+            [-2.0, 0.0],
+            [0.0, 1.0],
+            [0.0, -1.0],
+        ]
+    )
+    ica = FastICA(
+        n_components=2,
+        whiten="unit-variance",
+        whiten_solver=solver,
+        random_state=0,
+    ).fit(X)
+
+    assert np.linalg.matrix_rank(ica.whitening_) == 2
+    X_white = ica.whitening_ @ (X - ica.mean_).T * np.sqrt(X.shape[0])
+    covariance = np.cov(X_white, bias=True)
+    assert_allclose(np.linalg.eigvalsh(covariance), [1.0, 1.0], atol=1e-12)
+
+
 def test_fastica_eigh_low_rank_warning(global_random_seed):
     """Test FastICA eigh solver raises warning for low-rank data."""
     rng = np.random.RandomState(global_random_seed)
